@@ -7,7 +7,7 @@
       "name": "openai-z",
       "options": {
           "baseURL":"https://subtoken.vip/v1",
-          "apiKey": "sk-6ac128d7a2a8b1e5e9317b2501ca0480cdf0e7b1f0a054e42dcdfffeb23fc8bf"
+          "apiKey": "xxx"
       },
       "models": {
             "gpt-5.5":{"name":"GPT 5.5"},
@@ -19,7 +19,7 @@
       "name": "minimax-z",
       "options": {
           "baseURL":"https://api.minimaxi.com/v1",
-          "apiKey": "sk-cp-rPqO-wB4WY_1_bobGvNkGMQNu09xyDG-Ad9ONr3hZVIeN3R7t_vtvFWmTw_4hpCXAQBBozC-kFjul_HGQ8nG2WGePrUwss19zeJNeyJZEotzKDj543pDUYc"
+          "apiKey": "xxx"
       },
       "models": {
             "MiniMax-M2.7":{"name":"MiniMax-M2.7"},
@@ -28,3 +28,4 @@
     }
   }
 }
+
