@@ -16,6 +16,7 @@ GITHUB_REPOS=(
     "mit-han-lab/ncu-report-skill"
     "obra/superpowers"
     "Egonex-AI/Understand-Anything"
+    "weiarqq/self-skill-repository"
 )
 
 link_path() {
