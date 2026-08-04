@@ -12,6 +12,7 @@ committed.
 self-skill-repository/
   install.sh              # Clone missing repos and install symlinks
   opencode/opencode.json  # Global OpenCode config, installed by symlink
+  skills/                 # Personal skills committed with this repository
   repo/                   # Local clones, ignored by git
 ```
 
@@ -30,7 +31,8 @@ The installer will:
 
 - Clone missing GitHub repositories listed in `GITHUB_REPOS` into `repo/`.
 - Link `opencode/opencode.json` to `~/.config/opencode/opencode.json`.
-- Link skills to `~/.agents/skills`.
+- Link local `skills/<skill-name>/` directories to `~/.agents/skills`.
+- Link third-party skills to `~/.agents/skills`.
 - Link OpenCode plugins to `~/.config/opencode/plugins`.
 
 Restart OpenCode after running the installer because config and plugins are
@@ -38,7 +40,16 @@ loaded at startup.
 
 ## Add A Skill Or Plugin Repository
 
-Edit `install.sh` and add one GitHub `owner/project` entry:
+For personal skills maintained in this repository, add them under:
+
+```text
+skills/<skill-name>/SKILL.md
+```
+
+Then run `./install.sh`.
+
+For third-party GitHub skill/plugin repositories, edit `install.sh` and add one
+GitHub `owner/project` entry:
 
 ```bash
 GITHUB_REPOS=(

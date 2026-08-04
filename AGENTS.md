@@ -6,8 +6,10 @@ and global config; `install.sh` is the source of truth.
 ## Install Sources
 
 - Add new GitHub skill/plugin repos to `GITHUB_REPOS` as `owner/project`; do not only clone or link them manually.
+- Add personal skills committed to this repo under `skills/<skill-name>/SKILL.md`; `install.sh` links them before third-party repos.
 - Keep third-party clones under `repo/<project-name>`; `repo/` is ignored and must not be committed.
 - `install.sh` intentionally skips existing clones instead of pulling, because they may contain local edits.
+- `./install.sh` in this repository is the only install entry point; do not create or rely on a separate `~/install.sh` wrapper.
 - Prefer one manifest entry over hard-coded clone commands. Add the smallest `install_repo()` rule only for layouts the generic rules cannot handle.
 
 ## Recognized Layouts
