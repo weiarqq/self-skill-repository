@@ -108,6 +108,7 @@ install_repo() {
 mkdir -p "$REPO_DIR" "$AGENT_SKILLS_DIR" "$OPENCODE_CONFIG_DIR" "$OPENCODE_PLUGINS_DIR"
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
+link_children "$REPO_ROOT/skills" "$AGENT_SKILLS_DIR"
 
 for github_repo in "${GITHUB_REPOS[@]}"; do
     clone_repo "$github_repo"
