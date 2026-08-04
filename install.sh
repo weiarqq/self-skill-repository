@@ -84,6 +84,7 @@ done <<< "$repositories"
 python3 "$REPO_ROOT/scripts/manage_tools.py" sync
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
+link_children "$REPO_ROOT/skills" "$AGENT_SKILLS_DIR"
 
 disabled_skills="$(python3 "$REPO_ROOT/scripts/manage_tools.py" disabled-skills)"
 while IFS=$'\t' read -r source destination; do
