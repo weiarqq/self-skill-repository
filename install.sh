@@ -8,16 +8,7 @@ AGENT_SKILLS_DIR="$HOME/.agents/skills"
 OPENCODE_CONFIG_DIR="$HOME/.config/opencode"
 OPENCODE_PLUGINS_DIR="$HOME/.config/opencode/plugins"
 
-# Add GitHub repositories here as owner/project. The installer clones them into
-# ./repo/<project> and installs recognized skills/plugins via symlinks.
-GITHUB_REPOS=(
-    "JimLiu/baoyu-skills"
-    "mit-han-lab/KernelWiki"
-    "mit-han-lab/ncu-report-skill"
-    "obra/superpowers"
-    "Egonex-AI/Understand-Anything"
-    "weiarqq/self-skill-repository"
-)
+# repository.json defines clone sources; tool.json controls discovered installs.
 
 link_path() {
     local src="$1"
@@ -35,22 +26,6 @@ link_path() {
 
     ln -sfn "$src" "$dst"
     echo "Linked: $dst -> $src"
-}
-
-link_children() {
-    local src_dir="$1"
-    local dst_dir="$2"
-
-    if [ ! -d "$src_dir" ]; then
-        return 0
-    fi
-
-    mkdir -p "$dst_dir"
-
-    for item in "$src_dir"/*; do
-        [ -e "$item" ] || continue
-        link_path "$item" "$dst_dir/$(basename "$item")"
-    done
 }
 
 repo_name() {
@@ -79,40 +54,26 @@ clone_repo() {
     git clone "https://github.com/$github_repo.git" "$dst"
 }
 
-install_repo() {
-    local github_repo="$1"
-    local name
-    local dir
-
-    name="$(repo_name "$github_repo")"
-    dir="$REPO_DIR/$name"
-
-    if [ ! -d "$dir" ]; then
-        echo "Repository directory not found, skipped install: $dir" >&2
-        return 0
-    fi
-
-    if [ -d "$dir/.opencode/plugins" ]; then
-        link_path "$dir" "$OPENCODE_PLUGINS_DIR/$name"
-        return 0
-    fi
-
-    if [ -f "$dir/SKILL.md" ]; then
-        link_path "$dir" "$AGENT_SKILLS_DIR/$name"
-    fi
-
-    link_children "$dir/skills" "$AGENT_SKILLS_DIR"
-    link_children "$dir/understand-anything-plugin/skills" "$AGENT_SKILLS_DIR"
-}
-
 mkdir -p "$REPO_DIR" "$AGENT_SKILLS_DIR" "$OPENCODE_CONFIG_DIR" "$OPENCODE_PLUGINS_DIR"
+
+repositories="$(python3 "$REPO_ROOT/scripts/manage_tools.py" repositories)"
+while IFS= read -r github_repo; do
+    [ -n "$github_repo" ] || continue
+    clone_repo "$github_repo"
+done <<< "$repositories"
+
+python3 "$REPO_ROOT/scripts/manage_tools.py" sync
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
 
-for github_repo in "${GITHUB_REPOS[@]}"; do
-    clone_repo "$github_repo"
-done
+skills="$(python3 "$REPO_ROOT/scripts/manage_tools.py" enabled-skills)"
+while IFS=$'\t' read -r source destination; do
+    [ -n "$source" ] || continue
+    link_path "$REPO_ROOT/$source" "$AGENT_SKILLS_DIR/$destination"
+done <<< "$skills"
 
-for github_repo in "${GITHUB_REPOS[@]}"; do
-    install_repo "$github_repo"
-done
+plugin_repositories="$(python3 "$REPO_ROOT/scripts/manage_tools.py" enabled-plugin-repositories)"
+while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    link_path "$REPO_DIR/$name" "$OPENCODE_PLUGINS_DIR/$name"
+done <<< "$plugin_repositories"

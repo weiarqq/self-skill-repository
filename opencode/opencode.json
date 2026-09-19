@@ -1,31 +1,41 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["./plugins/superpowers/.opencode/plugins/superpowers.js"],
+  "plugin": [
+    "opencode-tavily",
+    "./plugins/superpowers/.opencode/plugins/superpowers.js"
+  ],
   "provider": {
     "openai-z": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "openai-z",
       "options": {
-          "baseURL":"https://subtoken.vip/v1",
-          "apiKey": "xxx"
+        "baseURL": "https://subtoken.vip/v1",
+        "apiKey": "xxx"
       },
       "models": {
-            "gpt-5.5":{"name":"GPT 5.5"},
-            "GPT 5.5 Pro":{"name":"GPT 5.5 Pro"}
+        "gpt-5.5": {
+          "name": "GPT 5.5"
+        },
+        "GPT 5.5 Pro": {
+          "name": "GPT 5.5 Pro"
+        }
       }
     },
     "minimax-z": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "minimax-z",
       "options": {
-          "baseURL":"https://api.minimaxi.com/v1",
-          "apiKey": "xxx"
+        "baseURL": "https://api.minimaxi.com/v1",
+        "apiKey": "xxx"
       },
       "models": {
-            "MiniMax-M2.7":{"name":"MiniMax-M2.7"},
-            "MiniMax-M2.7-highspeed":{"name":"MiniMax-M2.7-highspeed"}
+        "MiniMax-M2.7": {
+          "name": "MiniMax-M2.7"
+        },
+        "MiniMax-M2.7-highspeed": {
+          "name": "MiniMax-M2.7-highspeed"
+        }
       }
     }
   }
 }
-
