@@ -60,8 +60,9 @@ Then run:
 
 Newly discovered tools are added to `tool.json` as `true`. Existing boolean
 values are preserved and stale entries are removed. Set a tool to `false` and
-run `./install.sh` to skip it. Existing disabled skill links are retained;
-disabled repository plugins are removed from OpenCode's `plugin` array.
+run `./install.sh` to unlink it. Only links that point to this installer's
+expected source are removed; regular files and unrelated links are preserved.
+Disabled repository plugins are also removed from OpenCode's `plugin` array.
 
 Repositories are installed automatically when they use one of these layouts:
 

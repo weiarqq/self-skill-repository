@@ -21,8 +21,8 @@ name="$(basename "$dst")"
 mkdir -p "$dst/.git"
 case "$name" in
     baoyu-skills)
-        mkdir -p "$dst/skills/enabled" "$dst/skills/disabled"
-        touch "$dst/skills/enabled/SKILL.md" "$dst/skills/disabled/SKILL.md"
+        mkdir -p "$dst/skills/enabled" "$dst/skills/managed-disabled" "$dst/skills/external-disabled"
+        touch "$dst/skills/enabled/SKILL.md" "$dst/skills/managed-disabled/SKILL.md" "$dst/skills/external-disabled/SKILL.md"
         ;;
     superpowers)
         mkdir -p "$dst/.opencode/plugins"
@@ -39,18 +39,23 @@ cat > "$TEMP_DIR/project/repository.json" <<'EOF'
 EOF
 cat > "$TEMP_DIR/project/tool.json" <<'EOF'
 {
-  "skills": {"baoyu-skills/disabled": false},
+  "skills": {
+    "baoyu-skills/external-disabled": false,
+    "baoyu-skills/managed-disabled": false
+  },
   "plugins": {}
 }
 EOF
 
 mkdir -p "$TEMP_DIR/home/.agents/skills" "$TEMP_DIR/existing-disabled"
-ln -s "$TEMP_DIR/existing-disabled" "$TEMP_DIR/home/.agents/skills/disabled"
+ln -s "$TEMP_DIR/existing-disabled" "$TEMP_DIR/home/.agents/skills/external-disabled"
+ln -s "$TEMP_DIR/project/repo/baoyu-skills/skills/managed-disabled" "$TEMP_DIR/home/.agents/skills/managed-disabled"
 
 HOME="$TEMP_DIR/home" PATH="$TEMP_DIR/bin:$PATH" "$TEMP_DIR/project/install.sh"
 
 test -L "$TEMP_DIR/home/.agents/skills/enabled"
-test "$(readlink "$TEMP_DIR/home/.agents/skills/disabled")" = "$TEMP_DIR/existing-disabled"
+test "$(readlink "$TEMP_DIR/home/.agents/skills/external-disabled")" = "$TEMP_DIR/existing-disabled"
+test ! -L "$TEMP_DIR/home/.agents/skills/managed-disabled"
 test -L "$TEMP_DIR/home/.config/opencode/plugins/superpowers"
 test -L "$TEMP_DIR/home/.config/opencode/opencode.json"
 
@@ -62,8 +67,9 @@ from pathlib import Path
 tools = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 config = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 assert tools["skills"] == {
-    "baoyu-skills/disabled": False,
     "baoyu-skills/enabled": True,
+    "baoyu-skills/external-disabled": False,
+    "baoyu-skills/managed-disabled": False,
 }
 assert tools["plugins"] == {"superpowers/superpowers.js": True}
 assert "./plugins/superpowers/.opencode/plugins/superpowers.js" in config["plugin"]
@@ -73,15 +79,28 @@ rm "$TEMP_DIR/home/.config/opencode/opencode.json"
 cat > "$TEMP_DIR/home/.config/opencode/opencode.json" <<'EOF'
 {"plugin":["keep-me"]}
 EOF
+python3 - "$TEMP_DIR/project/tool.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+tools = json.loads(path.read_text(encoding="utf-8"))
+tools["plugins"]["superpowers/superpowers.js"] = False
+path.write_text(json.dumps(tools), encoding="utf-8")
+PY
 
 HOME="$TEMP_DIR/home" PATH="$TEMP_DIR/bin:$PATH" "$TEMP_DIR/project/install.sh"
 
 test ! -L "$TEMP_DIR/home/.config/opencode/opencode.json"
-python3 - "$TEMP_DIR/home/.config/opencode/opencode.json" <<'PY'
+test ! -L "$TEMP_DIR/home/.config/opencode/plugins/superpowers"
+python3 - "$TEMP_DIR/home/.config/opencode/opencode.json" "$TEMP_DIR/project/opencode/opencode.json" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 config = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 assert config == {"plugin": ["keep-me"]}
+managed_config = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+assert "./plugins/superpowers/.opencode/plugins/superpowers.js" not in managed_config["plugin"]
 PY

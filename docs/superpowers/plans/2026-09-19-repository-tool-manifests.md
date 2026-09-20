@@ -828,9 +828,10 @@ Document these exact operational rules:
 - Run `./install.sh` to clone missing repositories and synchronize `tool.json`.
 - New skills and plugins are added to `tool.json` as `true`.
 - Existing booleans are preserved; stale entries are removed.
-- Set a tool to `false` and run `./install.sh` to skip it. Existing skill links
-  are retained, while disabled repository plugins are removed from OpenCode's
-  `plugin` array.
+- Set a tool to `false` and run `./install.sh` to unlink it. Only links pointing
+  to the expected managed source are removed; regular files and unrelated
+  links remain untouched. Disabled repository plugins are also removed from
+  OpenCode's `plugin` array.
 - Existing clones are never pulled automatically.
 ```
 

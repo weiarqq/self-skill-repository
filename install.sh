@@ -28,6 +28,25 @@ link_path() {
     echo "Linked: $dst -> $src"
 }
 
+unlink_path() {
+    local src="$1"
+    local dst="$2"
+    local target
+
+    if [ ! -L "$dst" ]; then
+        return 0
+    fi
+
+    target="$(readlink "$dst")"
+    if [ "$target" != "$src" ]; then
+        echo "Unmanaged symlink, skipped: $dst -> $target" >&2
+        return 0
+    fi
+
+    rm "$dst"
+    echo "Unlinked: $dst"
+}
+
 repo_name() {
     local repo="$1"
     basename "$repo"
@@ -66,11 +85,23 @@ python3 "$REPO_ROOT/scripts/manage_tools.py" sync
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
 
+disabled_skills="$(python3 "$REPO_ROOT/scripts/manage_tools.py" disabled-skills)"
+while IFS=$'\t' read -r source destination; do
+    [ -n "$source" ] || continue
+    unlink_path "$REPO_ROOT/$source" "$AGENT_SKILLS_DIR/$destination"
+done <<< "$disabled_skills"
+
 skills="$(python3 "$REPO_ROOT/scripts/manage_tools.py" enabled-skills)"
 while IFS=$'\t' read -r source destination; do
     [ -n "$source" ] || continue
     link_path "$REPO_ROOT/$source" "$AGENT_SKILLS_DIR/$destination"
 done <<< "$skills"
+
+disabled_plugin_repositories="$(python3 "$REPO_ROOT/scripts/manage_tools.py" disabled-plugin-repositories)"
+while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    unlink_path "$REPO_DIR/$name" "$OPENCODE_PLUGINS_DIR/$name"
+done <<< "$disabled_plugin_repositories"
 
 plugin_repositories="$(python3 "$REPO_ROOT/scripts/manage_tools.py" enabled-plugin-repositories)"
 while IFS= read -r name; do

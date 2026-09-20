@@ -46,7 +46,8 @@
     "superpowers/using-superpowers": true,
     "superpowers/verification-before-completion": true,
     "superpowers/writing-plans": true,
-    "superpowers/writing-skills": true
+    "superpowers/writing-skills": true,
+    "vtune-report-skill/vtune-report-skill": true
   },
   "plugins": {
     "superpowers/superpowers.js": true

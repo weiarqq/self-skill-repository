@@ -225,6 +225,14 @@ def enabled_skills(root, repositories, state):
             yield source.as_posix(), key.split("/", 1)[1]
 
 
+def disabled_skills(root, repositories, state):
+    discovered = discover_tools(root, repositories)
+    for key in sorted(discovered["skills"]):
+        if not state["skills"][key]:
+            source = discovered["skills"][key].relative_to(root)
+            yield source.as_posix(), key.split("/", 1)[1]
+
+
 def enabled_plugin_repositories(state):
     return sorted(
         {
@@ -233,6 +241,11 @@ def enabled_plugin_repositories(state):
             if enabled
         }
     )
+
+
+def disabled_plugin_repositories(state):
+    all_repositories = {key.split("/", 1)[0] for key in state["plugins"]}
+    return sorted(all_repositories - set(enabled_plugin_repositories(state)))
 
 
 def main(argv=None):
@@ -246,7 +259,9 @@ def main(argv=None):
             "repositories",
             "sync",
             "enabled-skills",
+            "disabled-skills",
             "enabled-plugin-repositories",
+            "disabled-plugin-repositories",
         ),
     )
     arguments = parser.parse_args(argv)
@@ -266,11 +281,15 @@ def main(argv=None):
     expected = merge_tool_state(state, discovered)
     if state != expected:
         raise ManifestError("tool.json is out of date; run sync first")
-    if arguments.command == "enabled-skills":
-        for source, destination in enabled_skills(root, repositories, state):
+    if arguments.command in {"enabled-skills", "disabled-skills"}:
+        query = enabled_skills if arguments.command == "enabled-skills" else disabled_skills
+        for source, destination in query(root, repositories, state):
             print("{}\t{}".format(source, destination))
-    else:
+    elif arguments.command == "enabled-plugin-repositories":
         for name in enabled_plugin_repositories(state):
+            print(name)
+    else:
+        for name in disabled_plugin_repositories(state):
             print(name)
     return 0
 

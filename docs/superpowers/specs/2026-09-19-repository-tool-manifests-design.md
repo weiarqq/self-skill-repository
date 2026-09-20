@@ -47,8 +47,9 @@ different repositories do not collide. Values must be booleans. A new tool is
 enabled by default. An existing tool keeps its current value during
 synchronization.
 
-Setting a skill to `false` prevents future link creation but does not remove an
-existing link. Plugin enablement is represented directly in the OpenCode
+Setting a skill to `false` removes an existing symlink only when it points to
+the expected source in this repository. Regular files and unrelated symlinks
+are preserved. Plugin enablement is represented directly in the OpenCode
 `plugin` array, so a disabled managed plugin is removed from that array.
 
 ### Synchronization Script
@@ -107,12 +108,12 @@ work.
 5. Install only skills whose `tool.json` value is `true`.
 6. Make repository plugin source paths available and rely on the synchronized
    OpenCode `plugin` array to control loading. A repository is linked when at
-   least one of its plugins is enabled; an existing repository link is not
-   removed when all of its plugins become disabled.
+   least one of its plugins is enabled; its managed link is removed when all
+   of its plugins become disabled.
 
 The existing `link_path()` protection remains unchanged: an existing
-non-symlink destination is never overwritten. Disabled skills do not cause
-links to be deleted.
+non-symlink destination is never overwritten. Cleanup only removes symlinks
+whose target exactly matches the expected managed source.
 
 ## Error Handling
 

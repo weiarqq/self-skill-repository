@@ -42,4 +42,5 @@ When changing install destinations, also verify the installed links with `readli
 ## Guardrails
 
 - `link_path()` skips existing non-symlink destinations; preserve that behavior.
+- `unlink_path()` removes only symlinks that exactly target the expected managed source; never remove regular files or unrelated symlinks.
 - There is no package manager, test runner, formatter, or CI config in this repo beyond the shell/JSON checks above.
