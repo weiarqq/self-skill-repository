@@ -10,7 +10,10 @@ committed.
 
 ```text
 self-skill-repository/
-  install.sh              # Clone missing repos and install symlinks
+  repository.json         # GitHub repository source of truth
+  tool.json               # Generated skill/plugin enablement state
+  install.sh              # Clone, synchronize, and install entry point
+  scripts/manage_tools.py # Manifest synchronization implementation
   opencode/opencode.json  # Global OpenCode config, installed by symlink
   skills/                 # Personal skills committed with this repository
   repo/                   # Local clones, ignored by git
@@ -29,8 +32,11 @@ separate `~/install.sh` wrapper.
 
 The installer will:
 
-- Clone missing GitHub repositories listed in `GITHUB_REPOS` into `repo/`.
+- Clone missing GitHub repositories listed in `repository.json` into `repo/`.
+- Discover skills and plugins and synchronize `tool.json`.
 - Link `opencode/opencode.json` to `~/.config/opencode/opencode.json`.
+- Link enabled skills to `~/.agents/skills`.
+- Link enabled OpenCode plugin repositories and synchronize their config paths.
 - Link local `skills/<skill-name>/` directories to `~/.agents/skills`.
 - Link third-party skills to `~/.agents/skills`.
 - Link OpenCode plugins to `~/.config/opencode/plugins`.
@@ -50,11 +56,24 @@ Then run `./install.sh`.
 
 For third-party GitHub skill/plugin repositories, edit `install.sh` and add one
 GitHub `owner/project` entry:
+Edit `repository.json` and add one GitHub `owner/project` entry:
+For personal skills maintained in this repository, add them under:
 
-```bash
-GITHUB_REPOS=(
+```text
+skills/<skill-name>/SKILL.md
+```
+
+Then run `./install.sh`.
+
+For third-party GitHub skill/plugin repositories, edit `install.sh` and add one
+GitHub `owner/project` entry:
+
+```json
+{
+  "repositories": [
     "owner/project-name"
-)
+  ]
+}
 ```
 
 Then run:
@@ -63,16 +82,21 @@ Then run:
 ./install.sh
 ```
 
-Most repositories are installed automatically when they use one of these
-layouts:
+Newly discovered tools are added to `tool.json` as `true`. Existing boolean
+values are preserved and stale entries are removed. Set a tool to `false` and
+run `./install.sh` to unlink it. Only links that point to this installer's
+expected source are removed; regular files and unrelated links are preserved.
+Disabled repository plugins are also removed from OpenCode's `plugin` array.
+
+Repositories are installed automatically when they use one of these layouts:
 
 - `skills/<skill-name>/SKILL.md`
 - `<repo>/SKILL.md`
 - `understand-anything-plugin/skills/<skill-name>/SKILL.md`
-- `.opencode/plugins/`
+- `.opencode/plugins/*.{js,mjs,cjs,ts}`
 
-If a repository uses a different layout, add a small install rule in
-`install_repo()`.
+If a repository uses a different layout, add the smallest discovery rule to
+`scripts/manage_tools.py`.
 
 ## Notes
 
