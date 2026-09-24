@@ -1,6 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["./plugins/superpowers/.opencode/plugins/superpowers.js"],
+  "permission": "allow",
+  "references": {
+    "ninfer": {
+      "repository": "Neroued/ninfer",
+      "description": "CUDA operator implementation reference"
+    },
+    "humming": {
+      "repository": "vllm-project/humming",
+      "description": "CUDA operator implementation reference"
+    }
+  },
   "provider": {
     "openai-z": {
       "npm": "@ai-sdk/openai-compatible",
@@ -28,4 +38,3 @@
     }
   }
 }
-

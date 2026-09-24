@@ -14,8 +14,7 @@ GITHUB_REPOS=(
     "JimLiu/baoyu-skills"
     "mit-han-lab/KernelWiki"
     "mit-han-lab/ncu-report-skill"
-    "obra/superpowers"
-    "Egonex-AI/Understand-Anything"
+#    "Egonex-AI/Understand-Anything"
     "weiarqq/vtune-report-skill"
 )
 
@@ -33,6 +32,7 @@ link_path() {
         return 0
     fi
 
+    mkdir -p "$(dirname "$dst")"
     ln -sfn "$src" "$dst"
     echo "Linked: $dst -> $src"
 }
@@ -108,6 +108,7 @@ install_repo() {
 mkdir -p "$REPO_DIR" "$AGENT_SKILLS_DIR" "$OPENCODE_CONFIG_DIR" "$OPENCODE_PLUGINS_DIR"
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
+link_path "$REPO_ROOT/opencode/commands" "$HOME/.opencode/commands"
 link_children "$REPO_ROOT/skills" "$AGENT_SKILLS_DIR"
 
 for github_repo in "${GITHUB_REPOS[@]}"; do
