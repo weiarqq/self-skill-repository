@@ -44,5 +44,8 @@
         }
       }
     }
-  }
+  },
+  "plugin": [
+    "./plugins/superpowers/.opencode/plugins/superpowers.js"
+  ]
 }
