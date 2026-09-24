@@ -26,11 +26,17 @@ stride/layout:
 关键功能: mask / sliding-window / GQA / state update / other
 ```
 
-## 参考与当前基线
+## 可选参考与当前基线
+
+参考字段可以留空或写“未提供”；由 Agent 在权限范围内选择可用资料，
+没有外部资料则结合当前代码和模型知识自主推导，不要求用户补齐模板。
 
 ```text
-必须调查的参考仓库/目录/URL:
-优先的参考文件/函数（已知时填写）:
+用户指定的参考仓库/目录/URL/skill（可选）:
+优先的参考文件/函数/章节（已知时填写）:
+可用 kernel skills / 项目 reference/references / 文档（可选）:
+实际采用的来源类型: SOURCE / SKILL / DOC / INFERENCE，可组合
+自主推导的依据与待验证假设:
 当前生产 baseline:
 独立 correctness oracle 或现有测试:
 构建命令:
@@ -70,10 +76,12 @@ benchmark 命令:
 ```text
 使用 kernel-optimize skill，优化 <文件/函数>。
 目标：<设备、backend、shape、dtype、prefill/decode、主指标>。
-参考：<本地参考仓库/URL>。
+参考（可选）：<本地参考仓库/URL/skill/reference，未提供可省略>。
 硬约束：<必须保留的功能、XMX/DPAS、内存/单 kernel 等真实要求>。
 构建/测试/benchmark：<已有命令或让 Agent 从项目查明>。
-先完成 baseline、源码机制分析和适配设计，再实现并进行正确性与性能闭环。
+先完成 baseline、优化机制分析和目标设计，再实现并进行正确性与性能闭环。
+未给参考时，使用可用 kernel skills、项目 reference/references、当前代码与模型知识；
+没有外部资料也继续，推导标记 INFERENCE，不伪造已读源码或实测结果。
 不要在 naive 实现或编译通过后结束，不要把未实测方案标记为优化成功。
 阶段通过后自动继续，不需要逐阶段请求确认；真实权限或语义阻塞除外。
 ```
