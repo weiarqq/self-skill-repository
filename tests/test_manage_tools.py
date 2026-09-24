@@ -157,6 +157,20 @@ class ToolSynchronizationTests(unittest.TestCase):
 
         self.assertEqual(self.tool_path.read_text(encoding="utf-8"), original)
 
+    def test_discovers_local_skills(self):
+        local_skill = self.root / "skills" / "local-skill"
+        local_skill.mkdir(parents=True)
+        (local_skill / "SKILL.md").touch()
+        repositories = manage_tools.load_repositories(self.root / "repository.json")
+
+        state = manage_tools.synchronize(self.root, repositories, write_files=True)
+
+        self.assertTrue(state["skills"]["local/local-skill"])
+        self.assertIn(
+            ("skills/local-skill", "local-skill"),
+            list(manage_tools.enabled_skills(self.root, repositories, state)),
+        )
+
     def test_non_git_clone_fails_without_rewriting_tool_manifest(self):
         original = self.tool_path.read_text(encoding="utf-8")
         repositories = manage_tools.load_repositories(self.root / "repository.json")

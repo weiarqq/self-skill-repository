@@ -88,6 +88,17 @@ def discover_tools(root, repositories):
     skills = {}
     plugins = {}
     destinations = {}
+
+    local_skills = root / "skills"
+    if local_skills.is_dir():
+        for source in sorted(local_skills.iterdir()):
+            if not source.is_dir() or not (source / "SKILL.md").is_file():
+                continue
+            tool_name = source.name
+            key = "local/{}".format(tool_name)
+            add_discovered(skills, key, source)
+            destinations[tool_name] = key
+
     for repository in repositories:
         name = repository.rsplit("/", 1)[1]
         directory = root / "repo" / name
