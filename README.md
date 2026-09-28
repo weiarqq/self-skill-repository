@@ -15,6 +15,7 @@ self-skill-repository/
   install.sh              # Clone, synchronize, and install entry point
   scripts/manage_tools.py # Manifest synchronization implementation
   opencode/opencode.json  # Global OpenCode config, installed by symlink
+  opencode/commands/      # Personal OpenCode commands, installed by symlink
   skills/                 # Personal skills committed with this repository
   repo/                   # Local clones, ignored by git
 ```
@@ -35,13 +36,14 @@ The installer will:
 - Clone missing GitHub repositories listed in `repository.json` into `repo/`.
 - Discover skills and plugins and synchronize `tool.json`.
 - Link `opencode/opencode.json` to `~/.config/opencode/opencode.json`.
+- Link `opencode/commands/*.md` to `~/.config/opencode/commands/` (creating the directory if needed).
 - Link enabled skills to `~/.agents/skills`.
 - Link enabled OpenCode plugin repositories and synchronize their config paths.
 - Link local `skills/<skill-name>/` directories to `~/.agents/skills`.
 - Link third-party skills to `~/.agents/skills`.
 - Link OpenCode plugins to `~/.config/opencode/plugins`.
 
-Restart OpenCode after running the installer because config and plugins are
+Restart OpenCode after running the installer because config, commands, and plugins are
 loaded at startup.
 
 ## Add A Skill Or Plugin Repository

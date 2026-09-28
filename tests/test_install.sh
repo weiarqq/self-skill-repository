@@ -58,6 +58,8 @@ test "$(readlink "$TEMP_DIR/home/.agents/skills/external-disabled")" = "$TEMP_DI
 test ! -L "$TEMP_DIR/home/.agents/skills/managed-disabled"
 test -L "$TEMP_DIR/home/.config/opencode/plugins/superpowers"
 test -L "$TEMP_DIR/home/.config/opencode/opencode.json"
+test "$(readlink "$TEMP_DIR/home/.config/opencode/commands/add_sycl_kernel.md")" = "$TEMP_DIR/project/opencode/commands/add_sycl_kernel.md"
+test "$(readlink "$TEMP_DIR/home/.config/opencode/commands/kernel-opt.md")" = "$TEMP_DIR/project/opencode/commands/kernel-opt.md"
 
 python3 - "$TEMP_DIR/project/tool.json" "$TEMP_DIR/project/opencode/opencode.json" <<'PY'
 import json
@@ -76,6 +78,8 @@ assert "./plugins/superpowers/.opencode/plugins/superpowers.js" in config["plugi
 PY
 
 rm "$TEMP_DIR/home/.config/opencode/opencode.json"
+rm "$TEMP_DIR/home/.config/opencode/commands/kernel-opt.md"
+printf 'custom command\n' > "$TEMP_DIR/home/.config/opencode/commands/kernel-opt.md"
 cat > "$TEMP_DIR/home/.config/opencode/opencode.json" <<'EOF'
 {"plugin":["keep-me"]}
 EOF
@@ -94,6 +98,9 @@ HOME="$TEMP_DIR/home" PATH="$TEMP_DIR/bin:$PATH" "$TEMP_DIR/project/install.sh"
 
 test ! -L "$TEMP_DIR/home/.config/opencode/opencode.json"
 test ! -L "$TEMP_DIR/home/.config/opencode/plugins/superpowers"
+test "$(readlink "$TEMP_DIR/home/.config/opencode/commands/add_sycl_kernel.md")" = "$TEMP_DIR/project/opencode/commands/add_sycl_kernel.md"
+test ! -L "$TEMP_DIR/home/.config/opencode/commands/kernel-opt.md"
+test "$(< "$TEMP_DIR/home/.config/opencode/commands/kernel-opt.md")" = 'custom command'
 python3 - "$TEMP_DIR/home/.config/opencode/opencode.json" "$TEMP_DIR/project/opencode/opencode.json" <<'PY'
 import json
 import sys

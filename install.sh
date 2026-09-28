@@ -7,6 +7,7 @@ REPO_DIR="$REPO_ROOT/repo"
 AGENT_SKILLS_DIR="$HOME/.agents/skills"
 OPENCODE_CONFIG_DIR="$HOME/.config/opencode"
 OPENCODE_PLUGINS_DIR="$HOME/.config/opencode/plugins"
+OPENCODE_COMMANDS_DIR="$HOME/.config/opencode/commands"
 
 # repository.json defines clone sources; tool.json controls discovered installs.
 
@@ -73,7 +74,7 @@ clone_repo() {
     git clone "https://github.com/$github_repo.git" "$dst"
 }
 
-mkdir -p "$REPO_DIR" "$AGENT_SKILLS_DIR" "$OPENCODE_CONFIG_DIR" "$OPENCODE_PLUGINS_DIR"
+mkdir -p "$REPO_DIR" "$AGENT_SKILLS_DIR" "$OPENCODE_CONFIG_DIR" "$OPENCODE_PLUGINS_DIR" "$OPENCODE_COMMANDS_DIR"
 
 repositories="$(python3 "$REPO_ROOT/scripts/manage_tools.py" repositories)"
 while IFS= read -r github_repo; do
@@ -84,6 +85,11 @@ done <<< "$repositories"
 python3 "$REPO_ROOT/scripts/manage_tools.py" sync
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
+
+for command in "$REPO_ROOT"/opencode/commands/*.md; do
+    [ -f "$command" ] || continue
+    link_path "$command" "$OPENCODE_COMMANDS_DIR/$(basename "$command")"
+done
 
 disabled_skills="$(python3 "$REPO_ROOT/scripts/manage_tools.py" disabled-skills)"
 while IFS=$'\t' read -r source destination; do
