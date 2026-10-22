@@ -70,7 +70,7 @@ clone_repo() {
         return 0
     fi
 
-    git clone "https://github.com/$github_repo.git" "$dst"
+    git clone --depth 1 "https://github.com/$github_repo.git" "$dst"
 }
 
 mkdir -p "$REPO_DIR" "$AGENT_SKILLS_DIR" "$OPENCODE_CONFIG_DIR" "$OPENCODE_PLUGINS_DIR"

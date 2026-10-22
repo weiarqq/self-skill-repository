@@ -113,6 +113,7 @@ def discover_tools(root, repositories):
         for base in (
             directory / "skills",
             directory / "understand-anything-plugin" / "skills",
+            directory / "kernels" / "interview" / "book" / "skills",
         ):
             if base.is_dir():
                 candidates.extend(
