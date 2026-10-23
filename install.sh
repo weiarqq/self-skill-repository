@@ -9,6 +9,7 @@ OPENCODE_CONFIG_DIR="$HOME/.config/opencode"
 OPENCODE_PLUGINS_DIR="$HOME/.config/opencode/plugins"
 OPENCODE_COMMANDS_DIR="$HOME/.config/opencode/commands"
 
+
 # repository.json defines clone sources; tool.json controls discovered installs.
 
 link_path() {
@@ -24,9 +25,9 @@ link_path() {
         echo "Existing non-symlink, skipped: $dst" >&2
         return 0
     fi
-
-    ln -sfn "$src" "$dst"
+   
     echo "Linked: $dst -> $src"
+    ln -sfn "$src" "$dst"
 }
 
 unlink_path() {
@@ -85,6 +86,7 @@ done <<< "$repositories"
 python3 "$REPO_ROOT/scripts/manage_tools.py" sync
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
+link_path "$REPO_ROOT/AGENTS.md" "$OPENCODE_CONFIG_DIR/AGENTS.md"
 
 for command in "$REPO_ROOT"/opencode/commands/*.md; do
     [ -f "$command" ] || continue

@@ -17,41 +17,12 @@
     "Colibrì": {
       "repository": "JustVugg/colibri",
       "description": "Colibrì is an MoE inference framework that reduces GPU memory usage by offloading expert weights to SSD and efficiently fetching the required experts on demand during inference."
-    }
-  },
-  "provider": {
-    "openai-z": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "openai-z",
-      "options": {
-        "baseURL": "https://subtoken.vip/v1",
-        "apiKey": "xxx"
-      },
-      "models": {
-        "gpt-5.5": {
-          "name": "GPT 5.5"
-        },
-        "GPT 5.5 Pro": {
-          "name": "GPT 5.5 Pro"
-        }
-      }
     },
-    "minimax-z": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "minimax-z",
-      "options": {
-        "baseURL": "https://api.minimaxi.com/v1",
-        "apiKey": "xxx"
-      },
-      "models": {
-        "MiniMax-M2.7": {
-          "name": "MiniMax-M2.7"
-        },
-        "MiniMax-M2.7-highspeed": {
-          "name": "MiniMax-M2.7-highspeed"
-        }
-      }
+    "llm-scaler": {
+      "repository": "intel/llm-scaler",
+      "description": "LLM Scaler is an GenAI solution for text generation, image generation, video generation etc. running on Intel\u00ae Arc\u2122 Pro B60 and B70 GPUs. "
     }
   },
+  "provider": {},
   "plugin": []
 }
