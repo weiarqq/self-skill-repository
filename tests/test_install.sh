@@ -16,7 +16,7 @@ set -euo pipefail
 if [ "$1" != "clone" ]; then
     exit 2
 fi
-dst="$3"
+dst="${!#}"
 name="$(basename "$dst")"
 mkdir -p "$dst/.git"
 case "$name" in
