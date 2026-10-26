@@ -2,6 +2,7 @@
   "skills": {
     "KernelWiki/KernelWiki": true,
     "LeetCUDA/leetcuda-cpp-kernel": true,
+    "LeetCUDA/write-leetcuda-book": true,
     "Understand-Anything/understand": false,
     "Understand-Anything/understand-chat": false,
     "Understand-Anything/understand-dashboard": false,

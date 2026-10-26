@@ -14,9 +14,9 @@
       "repository": "Niko1221/Strata",
       "description": "Strata is an MoE inference framework that improves memory efficiency by offloading expert weights to SSD and dynamically loading only the required experts during inference."
     },
-    "Colibrì": {
+    "Colibri": {
       "repository": "JustVugg/colibri",
-      "description": "Colibrì is an MoE inference framework that reduces GPU memory usage by offloading expert weights to SSD and efficiently fetching the required experts on demand during inference."
+      "description": "Colibr\u00ec is an MoE inference framework that reduces GPU memory usage by offloading expert weights to SSD and efficiently fetching the required experts on demand during inference."
     },
     "llm-scaler": {
       "repository": "intel/llm-scaler",
