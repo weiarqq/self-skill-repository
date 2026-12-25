@@ -44,3 +44,27 @@ When changing install destinations, also verify the installed links with `readli
 - `link_path()` skips existing non-symlink destinations; preserve that behavior.
 - `unlink_path()` removes only symlinks that exactly target the expected managed source; never remove regular files or unrelated symlinks.
 - There is no package manager, test runner, formatter, or CI config in this repo beyond the shell/JSON checks above.
+
+## Windows / WSL 命令执行规范
+
+- Windows 原生工具通过 `cmd.exe /d /c` 或 `powershell.exe -NoProfile -NonInteractive -Command` 执行，禁止使用 `/k`、`-NoExit` 或交互式 Shell。
+- 默认使用 `</dev/null` 关闭 stdin，确保命令执行完成后自动退出并返回真实退出码。
+- oneAPI、MSVC 等环境初始化必须与目标命令在同一进程内执行，不得假设环境变量跨调用保留。例如：
+  `cmd.exe /d /c 'call C:\PROGRA~2\Intel\oneAPI\setvars.bat && vtune.exe -help' </dev/null`
+- Windows 工具使用 Windows 路径，必要时通过 `wslpath` 转换；复杂命令优先使用 `.bat` 或 `.ps1` 脚本。
+- 长时间任务优先在 Windows 侧重定向日志（`> D:\task.log 2>&1`），避免 WSL I/O 管道阻塞。
+- 设置合理超时。超时后检查 Windows 子进程及日志，确认旧任务结束后再重试，禁止盲目重复执行。
+
+## Long-running commands
+
+For long-running builds, benchmarks, tests, and validation commands:
+
+- Do not silently run long-running commands when progress can be exposed.
+- Do not redirect all stdout/stderr only to a log file with `> log 2>&1`.
+- Prefer streaming output to the terminal while also saving it to a log.
+- Keep me informed when transitioning between major validation stages.
+- If a command produces no output for a long time, inspect its status or log periodically.
+- Report meaningful intermediate results when available.
+- After completion, summarize important results, failures, and next steps.
+
+

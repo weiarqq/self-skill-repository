@@ -1,7 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "experimental": {
+    "image_generate": {
+      "model": "openai/gpt-image-2"
+    }
+  },
   "permission": "allow",
   "references": {
+    "esimd": {
+      "path": "~/.config/opencode/reference/esimd",
+      "description": "Intel ESIMD programming and kernel optimization reference"
+    },
     "ninfer": {
       "repository": "Neroued/ninfer",
       "description": "CUDA operator implementation reference"
@@ -23,6 +32,62 @@
       "description": "LLM Scaler is an GenAI solution for text generation, image generation, video generation etc. running on Intel\u00ae Arc\u2122 Pro B60 and B70 GPUs. "
     }
   },
-  "provider": {},
-  "plugin": []
+  "providers": {
+    "dingtoken": {
+      "name": "\u9f0e\u9053\u5927\u6a21\u578b",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "env": [
+        "DINGTOKEN_API_KEY"
+      ],
+      "settings": {
+        "baseURL": "https://brain-cloud.dingcloud.com/brain-cloud/api/v1",
+        "apiKey": "{env:DINGTOKEN_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4-flash": {
+          "name": "DeepSeek V4 Flash"
+        },
+        "deepseek-v4-pro": {
+          "name": "DeepSeek V4 Pro"
+        },
+        "kimi-k3": {
+          "name": "Kimi K3"
+        },
+        "kimi-k2.6": {
+          "name": "Kimi K2.6"
+        },
+        "glm-5.3": {
+          "name": "GLM 5.3"
+        },
+        "glm-5.3-flash": {
+          "name": "GLM 5.3 Flash"
+        },
+        "glm-5.2": {
+          "name": "GLM 5.2"
+        },
+        "minimax-m3": {
+          "name": "MiniMax M3"
+        },
+        "qwen3.6-plus": {
+          "name": "Qwen3.6 Plus"
+        },
+        "qwen3.7-flash": {
+          "name": "Qwen3.7 Flash"
+        },
+        "qwen3.7-plus": {
+          "name": "Qwen3.7 Plus"
+        },
+        "doubao-seedance-2-0-260128": {
+          "name": "Doubao Seedance 2.0"
+        },
+        "web-search": {
+          "name": "Web Search"
+        }
+      }
+    }
+  },
+  "plugin": [],
+  "plugins": [
+    "opencode-gpt-imagegen"
+  ]
 }

@@ -17,6 +17,7 @@ self-skill-repository/
   opencode/opencode.json  # Global OpenCode config, installed by symlink
   opencode/commands/      # Personal OpenCode commands, installed by symlink
   skills/                 # Personal skills committed with this repository
+  reference/              # Local reference materials, installed by symlink
   repo/                   # Local clones, ignored by git
 ```
 
@@ -36,6 +37,7 @@ The installer will:
 - Clone missing GitHub repositories listed in `repository.json` into `repo/`.
 - Discover skills and plugins and synchronize `tool.json`.
 - Link `opencode/opencode.json` to `~/.config/opencode/opencode.json`.
+- Link `reference/` to `~/.config/opencode/reference`.
 - Link `opencode/commands/*.md` to `~/.config/opencode/commands/` (creating the directory if needed).
 - Link enabled skills to `~/.agents/skills`.
 - Link enabled OpenCode plugin repositories and synchronize their config paths.
@@ -99,6 +101,27 @@ Repositories are installed automatically when they use one of these layouts:
 
 If a repository uses a different layout, add the smallest discovery rule to
 `scripts/manage_tools.py`.
+
+## Local References
+
+Store local reference materials under `reference/<name>/` and add an entry to
+`references` in `opencode/opencode.json`:
+
+```json
+{
+  "references": {
+    "esimd": {
+      "path": "~/.config/opencode/reference/esimd",
+      "description": "Intel ESIMD programming and kernel optimization reference"
+    }
+  }
+}
+```
+
+Run `./install.sh` to create the `~/.config/opencode/reference` symlink. The
+`~/` path works regardless of the username or where this repository was cloned,
+without relying on relative paths through the `opencode.json` symlink. Existing
+non-symlink files or directories at the installation destination are preserved.
 
 ## Notes
 

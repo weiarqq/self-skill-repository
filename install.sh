@@ -86,7 +86,8 @@ done <<< "$repositories"
 python3 "$REPO_ROOT/scripts/manage_tools.py" sync
 
 link_path "$REPO_ROOT/opencode/opencode.json" "$OPENCODE_CONFIG_DIR/opencode.json"
-link_path "$REPO_ROOT/AGENTS.md" "$OPENCODE_CONFIG_DIR/AGENTS.md"
+link_path "$REPO_ROOT/reference" "$OPENCODE_CONFIG_DIR/reference"
+link_path "$REPO_ROOT/opencode/AGENTS.md" "$OPENCODE_CONFIG_DIR/AGENTS.md"
 
 for command in "$REPO_ROOT"/opencode/commands/*.md; do
     [ -f "$command" ] || continue
