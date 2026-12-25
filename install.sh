@@ -3,6 +3,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$SCRIPT_DIR"
+if [[ ${1:-} == --feishu ]]; then
+    exec bash "$REPO_ROOT/scripts/install_feishu.sh"
+fi
 REPO_DIR="$REPO_ROOT/repo"
 AGENT_SKILLS_DIR="$HOME/.agents/skills"
 OPENCODE_CONFIG_DIR="$HOME/.config/opencode"
