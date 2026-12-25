@@ -8,9 +8,38 @@ prefix="${XDG_DATA_HOME:-$HOME/.local/share}/opencode/feishu-remote"
 source_dir="$prefix/node_modules/opencode-feishu-remote"
 link="$config/plugins/opencode-feishu-remote"
 
-for cmd in node npm opencode; do
-    command -v "$cmd" >/dev/null || { echo "请先安装 $cmd" >&2; exit 1; }
-done
+export PATH="$PATH:$HOME/.opencode/bin:${BUN_INSTALL:-$HOME/.bun}/bin"
+has_node() { command -v node >/dev/null && command -v npm >/dev/null; }
+if ! has_node; then
+    export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+    if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+        # NVM is normally initialized only in interactive shells.
+        set +u
+        source "$NVM_DIR/nvm.sh" --no-use
+        nvm use --silent default || nvm use --silent node || true
+        set -u
+    fi
+fi
+if has_node; then
+    runtime=node
+elif command -v bun >/dev/null; then
+    runtime=bun
+else
+    cat >&2 <<'HELP'
+未找到 Node.js + npm 或 Bun。请选择一种方式安装：
+
+  方式一：安装 Bun
+    curl -fsSL https://bun.sh/install | bash
+
+  方式二：已安装 NVM 时，安装 Node.js（含 npm）
+    nvm install --lts
+
+安装完成后重新执行：
+  ./install.sh --feishu
+HELP
+    exit 1
+fi
+command -v opencode >/dev/null || { echo "请先安装 OpenCode V2" >&2; exit 1; }
 version="$(opencode --version)"
 [[ $version =~ (^|[[:space:]])v?2\. ]] || { echo "需要 OpenCode V2，当前为 $version" >&2; exit 1; }
 
@@ -28,9 +57,13 @@ done
 # Keep the JSX runtime beside the plugin, outside OpenCode's disposable cache.
 mkdir -p "$prefix" "$config/plugins"
 echo "安装飞书插件及终端界面依赖：$prefix"
-npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund --save-exact \
-    opencode-feishu-remote@1.3.6 @opentui/solid@0.9.13 @opentui/core@0.9.13 solid-js@1.9.16
-node - "$source_dir" <<'NODE'
+packages=(opencode-feishu-remote@1.3.6 @opentui/solid@0.9.13 @opentui/core@0.9.13 solid-js@1.9.16)
+if [[ $runtime == node ]]; then
+    npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund --save-exact "${packages[@]}"
+else
+    (cd "$prefix" && bun add --ignore-scripts --exact "${packages[@]}")
+fi
+"$runtime" - "$source_dir" <<'NODE'
 const fs = require("node:fs");
 const dir = process.argv[2];
 const pkg = require(dir + "/package.json");

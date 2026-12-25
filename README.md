@@ -8,14 +8,14 @@ committed.
 
 ## 飞书远程（Linux / WSL，可选）
 
-安装 OpenCode V2、Node.js 和 npm 后，运行 `./install.sh --feishu`。
+安装 OpenCode V2 和 Node.js（含 npm）或 Bun 后，运行 `./install.sh --feishu`。
+脚本会自动查找 NVM 安装的 Node.js；使用 NVM 但还没安装 Node.js 时，先运行 `nvm install --lts`。
 凭据 JSON 是指向仓库模板的软链接，**不要将密钥写入 JSON**。
 已有普通文件或其他软链接会被保留，请先迁移并备份旧文件再重装。
 
 在启动 OpenCode 的 shell 中设置以下变量（`FEISHU_RECEIVER_ID` 可用该应用的
-`open_id` 或有查询权限的邮箱）。如需持久化，可将以下三行放入仓库外的
-`~/.config/opencode/feishu.env`（权限 `600`），并在 `~/.zshrc` 或 `~/.bashrc`
-中添加 `source ~/.config/opencode/feishu.env`。
+`open_id` 或有查询权限的邮箱）。如需持久化，可将以下三行直接放入
+`~/.zshrc`（权限 `600`），再执行 `source ~/.zshrc`。
 
 ```bash
 export FEISHU_APP_ID='cli_...'
