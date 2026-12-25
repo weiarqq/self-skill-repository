@@ -2,6 +2,7 @@
 # Invoked via ./install.sh --feishu (Linux/WSL).
 set -euo pipefail
 umask 077
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 prefix="${XDG_DATA_HOME:-$HOME/.local/share}/opencode/feishu-remote"
 source_dir="$prefix/node_modules/opencode-feishu-remote"
@@ -38,18 +39,14 @@ for (const name of ["@opentui/solid", "@opentui/core", "solid-js"])
   require.resolve(name, {paths: [dir]});
 NODE
 
-secrets="$config/opencode-feishu-remote-secrets.json"
+template="$root/opencode/opencode-feishu-remote-secrets.json"
+secrets="$config/${template##*/}"
 settings="$config/opencode-feishu-remote.json"
 set -C
 if [[ ! -e "$secrets" && ! -L "$secrets" ]]; then
-    cat >"$secrets" <<'JSON'
-{
-  "appId": "",
-  "appSecret": "",
-  "receiverId": "",
-  "logLevel": "info"
-}
-JSON
+    ln -sT "$template" "$secrets"
+elif [[ ! -L "$secrets" || $(readlink "$secrets") != "$template" ]]; then
+    echo "保留现有凭据文件：$secrets，未启用环境变量模板。迁移后请重新安装。" >&2
 fi
 if [[ ! -e "$settings" && ! -L "$settings" ]]; then
     cat >"$settings" <<'JSON'
@@ -67,5 +64,6 @@ fi
 if [[ ! -L "$link" ]]; then
     ln -sT "$source_dir" "$link"
 fi
-echo "已安装。请在 $secrets 填写 appId、appSecret、receiverId（当前应用的 open_id 或邮箱）。"
+echo "已安装。请在启动 OpenCode 的环境中导出 FEISHU_APP_ID、FEISHU_APP_SECRET、FEISHU_RECEIVER_ID。"
+echo "不要编辑凭据软链接，它指向仓库中的公共模板。"
 echo "随后执行 opencode service restart，打开 opencode，在飞书私聊发送 /help。"

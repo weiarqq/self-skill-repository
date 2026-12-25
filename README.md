@@ -6,6 +6,26 @@ This repository keeps only installation metadata and OpenCode config under git.
 Third-party skill/plugin repositories are cloned into `repo/` locally and are not
 committed.
 
+## 飞书远程（Linux / WSL，可选）
+
+安装 OpenCode V2、Node.js 和 npm 后，运行 `./install.sh --feishu`。
+凭据 JSON 是指向仓库模板的软链接，**不要将密钥写入 JSON**。
+已有普通文件或其他软链接会被保留，请先迁移并备份旧文件再重装。
+
+在启动 OpenCode 的 shell 中设置以下变量（`FEISHU_RECEIVER_ID` 可用该应用的
+`open_id` 或有查询权限的邮箱）。如需持久化，可将以下三行放入仓库外的
+`~/.config/opencode/feishu.env`（权限 `600`），并在 `~/.zshrc` 或 `~/.bashrc`
+中添加 `source ~/.config/opencode/feishu.env`。
+
+```bash
+export FEISHU_APP_ID='cli_...'
+export FEISHU_APP_SECRET='...'
+export FEISHU_RECEIVER_ID='ou_...'
+```
+
+在变量已生效的终端运行 `opencode service restart`，重新打开 `opencode`，
+在飞书私聊发送 `/help` 验证。每台机器建议使用独立的飞书应用。
+
 ## Layout
 
 ```text
